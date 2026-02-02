@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5433/documents
+    username: postgres_user1
+    password: ochen_silnii_parol1
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yml
+
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: true
+        ddl-auto: none
+
+
+configuration:
+  approval-registry-api-base-url: http://localhost:8081
+  workers:
+    submit:
+      initiator: "submit worker"
+      commentary: "submit worker commentary"
+      batch-size: 10
+    approve:
+      initiator: "approve worker"
+      commentary: "approve worker commentary"
+      batch-size: 10

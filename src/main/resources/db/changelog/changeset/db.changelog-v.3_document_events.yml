@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-document-event-indexes
+      author: IlyaShardakov
+      changes:
+        - createIndex:
+            schemaName: data
+            tableName: document_events
+            indexName: document_events_document_id_index
+            columns:
+              - column:
+                  name: document_id
+

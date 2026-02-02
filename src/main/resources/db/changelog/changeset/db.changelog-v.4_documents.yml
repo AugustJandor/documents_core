@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-documents-updated-index
+      author: IlyaShardakov
+      changes:
+        - createIndex:
+            schemaName: data
+            tableName: documents
+            indexName: documents-updated-index
+            columns:
+              - column:
+                  name: updated

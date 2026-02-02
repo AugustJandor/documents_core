@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/db.changelog-v.1_data.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.1_documents.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.1_document_events.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.2_document_events.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.3_documents.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.3_document_events.yml
+  - include:
+      file: db/changelog/changeset/db.changelog-v.4_documents.yml
+
+
+
+
+

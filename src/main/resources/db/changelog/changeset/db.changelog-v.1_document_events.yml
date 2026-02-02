@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-document_events-table
+      author: IlyaShardakov
+      changes:
+        - createTable:
+            schemaName: data
+            tableName: document_events
+            remarks: "История операций с документами"
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  remarks: "Внутренний идентификатор"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: created
+                  type: timestamp
+              - column:
+                  name: updated
+                  type: timestamp
+              - column:
+                  name: performed_by
+                  type: varchar(128)
+                  remarks: "Инициатор операции"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action
+                  type: varchar(128)
+                  remarks: "Производимая операция"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commentary
+                  type: text
+                  remarks: "Комментарий по операции"
+              - column:
+                  name: document_id
+                  type: uuid
+                  remarks: "Внутренний номер документа"
+                  constraints:
+                    nullable: false
+

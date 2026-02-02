@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-document_events-foreign-key
+      author: IlyaShardakov
+      changes:
+        - addForeignKeyConstraint:
+
+            baseTableSchemaName: data
+            baseTableName: document_events
+            baseColumnNames: document_id
+
+            referencedTableSchemaName: data
+            referencedTableName: documents
+            referencedColumnNames: id
+
+            constraintName: document_event_document_fkey

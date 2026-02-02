@@ -1,0 +1,27 @@
+name: PostgreSQL
+services:
+  db-documents:
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_USER: postgres_user1
+      POSTGRES_PASSWORD: ochen_silnii_parol1
+      POSTGRES_DB: documents
+    volumes:
+      - postgres_data:/var/lib/postgresql/itq/documents
+    ports:
+      - "5433:5432"
+  db-registry:
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_USER: postgres_user2
+      POSTGRES_PASSWORD: ochen_silnii_parol2
+      POSTGRES_DB: registry
+    volumes:
+      - postgres_data:/var/lib/postgresql/itq/registry
+    ports:
+      - "5434:5432"
+
+volumes:
+  postgres_data:

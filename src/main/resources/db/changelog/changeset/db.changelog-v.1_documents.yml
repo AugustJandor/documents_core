@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-documents-table
+      author: IlyaShardakov
+      changes:
+        - createTable:
+            schemaName: data
+            tableName: documents
+            remarks: "Документы"
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  remarks: "Внутренний идентификатор"
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: created
+                  type: timestamp
+              - column:
+                  name: updated
+                  type: timestamp
+              - column:
+                  name: external_id
+                  type: uuid
+                  remarks: "Уникальный номер для внешнего использования"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: author
+                  type: varchar(128)
+                  remarks: "Автор документа"
+              - column:
+                  name: name
+                  type: varchar(128)
+                  remarks: "Название"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(128)
+                  remarks: "Статус документа"
+                  constraints:
+                    nullable: false
+
+
+

@@ -139,7 +139,7 @@ public class DocumentServiceImpl implements DocumentService {
         closeExecutorService(executorService);
 
         long duration = System.nanoTime() - startTime;
-        log.info(ids.size() + "Documents processed for submission in {} milliseconds", duration / 1_000_000.0);
+        log.info(ids.size() + " Documents processed for submission in {} milliseconds", duration / 1_000_000.0);
 
         return futures.stream().map(CompletableFuture::join).toList();
     }
@@ -154,7 +154,6 @@ public class DocumentServiceImpl implements DocumentService {
         List<CompletableFuture<DocumentApprovalResponse>> futures = ids.stream()
                 .map(id ->
                         CompletableFuture.supplyAsync(() -> transactionTemplate.execute(status -> {
-                                    log.info("МЫ В ТРЕДЕ " + Thread.currentThread().getName());
                                     Document document = documentRepository.fetchDocumentForUpdate(id).orElse(null);
                                     DocumentApprovalResponse validationError = validateDocumentForApproval(document, id);
                                     if (validationError != null) {
@@ -203,7 +202,7 @@ public class DocumentServiceImpl implements DocumentService {
         closeExecutorService(executorService);
 
         long duration = System.nanoTime() - startTime;
-        log.info(ids.size() + "Documents processed for approval in {} milliseconds", duration / 1_000_000.0);
+        log.info(ids.size() + " Documents processed for approval in {} milliseconds", duration / 1_000_000.0);
 
         return futures.stream().map(CompletableFuture::join).toList();
 

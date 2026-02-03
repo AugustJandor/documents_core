@@ -102,6 +102,8 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     public List<DocumentSubmissionResponse> submit(List<UUID> ids, String initiator, String commentary) {
 
+        long startTime = System.nanoTime();
+
         ExecutorService executorService = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors(), 8));
 
         List<CompletableFuture<DocumentSubmissionResponse>> futures = ids.stream()
@@ -136,11 +138,16 @@ public class DocumentServiceImpl implements DocumentService {
 
         closeExecutorService(executorService);
 
+        long duration = System.nanoTime() - startTime;
+        log.info(ids.size() + "Documents processed for submission in {} milliseconds", duration / 1_000_000.0);
+
         return futures.stream().map(CompletableFuture::join).toList();
     }
 
     @Override
     public List<DocumentApprovalResponse> approve(List<UUID> ids, String initiator, String commentary) {
+
+        long startTime = System.nanoTime();
 
         ExecutorService executorService = Executors.newFixedThreadPool(Math.min(Runtime.getRuntime().availableProcessors(), 8));
 
@@ -194,6 +201,9 @@ public class DocumentServiceImpl implements DocumentService {
         allDone.join();
 
         closeExecutorService(executorService);
+
+        long duration = System.nanoTime() - startTime;
+        log.info(ids.size() + "Documents processed for approval in {} milliseconds", duration / 1_000_000.0);
 
         return futures.stream().map(CompletableFuture::join).toList();
 

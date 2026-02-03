@@ -33,7 +33,7 @@ public class ApproveWorker {
         this.documentRepository = documentRepository;
     }
 
-    @Scheduled(initialDelay = 15000, fixedRate = 15000)
+//    @Scheduled(fixedDelayString = "${configuration.workers.approve.task-interval}")
     public void backGroundApprove() {
         List<UUID> idsBatch;
         int offset = 0;

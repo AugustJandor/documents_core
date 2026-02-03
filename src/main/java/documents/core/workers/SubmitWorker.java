@@ -33,7 +33,7 @@ public class SubmitWorker {
         this.documentRepository = documentRepository;
     }
 
-    @Scheduled(initialDelay = 10000, fixedRate = 10000)
+//    @Scheduled(fixedDelayString = "${configuration.workers.submit.task-interval}")
     public void backgroundSubmit() {
         List<UUID> idsBatch;
         int offset = 0;

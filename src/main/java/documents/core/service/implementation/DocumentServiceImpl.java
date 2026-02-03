@@ -1,4 +1,4 @@
-package documents.core.service;
+package documents.core.service.implementation;
 
 import documents.core.data.dto.request.*;
 import documents.core.data.dto.response.*;
@@ -7,6 +7,8 @@ import documents.core.data.enums.ApprovalStatuses;
 import documents.core.data.enums.DocumentStatuses;
 import documents.core.data.enums.EventActions;
 import documents.core.data.repository.DocumentRepository;
+import documents.core.service.DocumentEventService;
+import documents.core.service.DocumentService;
 import documents.core.util.exception.NotFoundException;
 import documents.core.util.exception.ValidationException;
 import documents.core.util.mapping.DocumentMapper;
@@ -145,6 +147,7 @@ public class DocumentServiceImpl implements DocumentService {
         List<CompletableFuture<DocumentApprovalResponse>> futures = ids.stream()
                 .map(id ->
                         CompletableFuture.supplyAsync(() -> transactionTemplate.execute(status -> {
+                                    log.info("МЫ В ТРЕДЕ " + Thread.currentThread().getName());
                                     Document document = documentRepository.fetchDocumentForUpdate(id).orElse(null);
                                     DocumentApprovalResponse validationError = validateDocumentForApproval(document, id);
                                     if (validationError != null) {
@@ -251,50 +254,59 @@ public class DocumentServiceImpl implements DocumentService {
         AtomicInteger failureCount = new AtomicInteger(0);
         List<CompletableFuture<Void>> futures = new ArrayList<>();
 
-        futures.add(CompletableFuture.runAsync(() -> {
-            int attempts = request.attempts();
-            do {
-                transactionTemplate.executeWithoutResult(status -> {
+        for (int i = 0; i < request.threads(); i++) {
+            futures.add(
+                    CompletableFuture.runAsync(() -> {
+                        for (int attempt = 0; attempt < request.attempts(); attempt++) {
+                            transactionTemplate.executeWithoutResult(status -> {
 
-                    Document document = documentRepository.fetchDocumentForUpdate(id).orElse(null);
-                    if (Objects.isNull(document)) {
-                        failureCount.incrementAndGet();
-                        return;
-                    }
-                    if (!document.getStatus().equals(DocumentStatuses.SUBMITTED)) {
-                        failureCount.incrementAndGet();
-                        return;
-                    }
-                    ApprovalRequest approvalRequest = new ApprovalRequest(
-                            id,
-                            "TEST"
-                    );
+                                Document document = documentRepository
+                                        .fetchDocumentForUpdate(id)
+                                        .orElse(null);
 
-                    ApprovalResponse approvalResponse = approvalRegistryApiClient.post()
-                            .uri("/approval/approve")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .body(approvalRequest)
-                            .retrieve()
-                            .body(ApprovalResponse.class);
+                                if (document == null) {
+                                    failureCount.incrementAndGet();
+                                    return;
+                                }
 
-                    if (approvalResponse != null && approvalResponse.status().equals(ApprovalStatuses.APPROVED)) {
-                        document.setStatus(DocumentStatuses.APPROVED);
-                        DocumentEventRequest eventRequest = new DocumentEventRequest(
-                                document,
-                                EventActions.APPROVE,
-                                "TEST",
-                                "TEST"
-                        );
-                        documentEventService.recordEvent(eventRequest);
-                        documentRepository.save(document);
-                        successCount.incrementAndGet();
-                    } else {
-                        failureCount.incrementAndGet();
-                    }
-                });
-                attempts--;
-            } while (attempts > 0);
-        }, executorService));
+                                if (!document.getStatus().equals(DocumentStatuses.SUBMITTED)) {
+                                    failureCount.incrementAndGet();
+                                    return;
+                                }
+
+                                ApprovalRequest approvalRequest = new ApprovalRequest(id, "TEST");
+
+                                ApprovalResponse approvalResponse = approvalRegistryApiClient.post()
+                                        .uri("/approval/approve")
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .body(approvalRequest)
+                                        .retrieve()
+                                        .body(ApprovalResponse.class);
+
+                                if (approvalResponse != null
+                                        && approvalResponse.status().equals(ApprovalStatuses.APPROVED)) {
+
+                                    document.setStatus(DocumentStatuses.APPROVED);
+
+                                    documentEventService.recordEvent(
+                                            new DocumentEventRequest(
+                                                    document,
+                                                    EventActions.APPROVE,
+                                                    "TEST",
+                                                    "TEST"
+                                            )
+                                    );
+
+                                    documentRepository.save(document);
+                                    successCount.incrementAndGet();
+                                } else {
+                                    failureCount.incrementAndGet();
+                                }
+                            });
+                        }
+                    }, executorService)
+            );
+        }
 
         CompletableFuture<Void> allDone = CompletableFuture.allOf(
                 futures.toArray(new CompletableFuture[0])

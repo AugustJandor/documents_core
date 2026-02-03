@@ -16,17 +16,19 @@ spring:
       hibernate:
         format_sql: true
         show_sql: true
-        ddl-auto: none
+        ddl-auto: validate
 
 
 configuration:
   approval-registry-api-base-url: http://localhost:8081
   workers:
     submit:
+      task-interval: 20000
       initiator: "submit worker"
       commentary: "submit worker commentary"
       batch-size: 10
     approve:
+      task-interval: 20000
       initiator: "approve worker"
       commentary: "approve worker commentary"
       batch-size: 10

@@ -1,8 +1,9 @@
-package documents.core.service;
+package documents.core.service.implementation;
 
 import documents.core.data.dto.request.DocumentEventRequest;
 import documents.core.data.dto.response.DocumentEventResponse;
 import documents.core.data.repository.DocumentEventRepository;
+import documents.core.service.DocumentEventService;
 import documents.core.util.mapping.DocumentEventMapper;
 import org.springframework.stereotype.Service;
 
